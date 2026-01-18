@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario MAV e MVP - Estrutura para Crescer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --azul-escuro: #050A10;
+            --azul-medio: #0A1520;
+            --azul-claro: #0F1F30;
+            --azul-neon: #00D4FF;
+            --dourado: #FFD700;
+            --branco: #FAFAFA;
+            --cinza: #9AA5A9;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--azul-escuro);
+            color: var(--branco);
+            min-height: 100vh;
+            cursor: default;
+        }
+        .bg-fixo {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -3;
+            background: linear-gradient(180deg, var(--azul-escuro) 0%, var(--azul-medio) 50%, var(--azul-escuro) 100%);
+        }
+        .bg-textura {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -2;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+            opacity: 0.6;
+            transition: transform 0.1s ease-out;
+        }
+        .bg-particulas {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .particula {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: var(--dourado);
+            border-radius: 50%;
+            opacity: 0;
+            animation: flutuar 10s infinite ease-in-out;
+        }
+        .particula:nth-child(2n) { background: var(--azul-neon); animation-duration: 12s; animation-delay: -2s; }
+        .particula:nth-child(3n) { width: 3px; height: 3px; animation-duration: 8s; animation-delay: -5s; }
+        @keyframes flutuar {
+            0% { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+            10% { opacity: 0.4; }
+            50% { transform: translateY(50vh) translateX(30px) scale(1); opacity: 0.4; }
+            100% { transform: translateY(-10vh) translateX(-20px) scale(0.5); opacity: 0; }
+        }
+        .bg-luzes {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .luz {
+            position: absolute;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.06) 0%, transparent 70%);
+            transition: all 0.5s ease-out;
+        }
+        .luz.dourada { background: radial-gradient(circle, rgba(255, 215, 0, 0.04) 0%, transparent 70%); }
+        
+        header { padding: 25px 0; text-align: center; }
+        .logo { font-size: 26px; font-weight: 700; letter-spacing: 0.15em; color: var(--branco); text-decoration: none; }
+        .logo span { color: var(--dourado); }
+        .sub { font-size: 13px; color: var(--cinza); margin-top: 6px; letter-spacing: 0.1em; }
+        .autor { font-size: 11px; color: var(--dourado); margin-top: 4px; letter-spacing: 0.1em; font-weight: 500; line-height: 1.3; }
+
+        @media (max-width: 450px) {
+            header { padding: 20px 0; }
+            .autor { font-size: 10px; margin-top: 3px; }
+            .logo { font-size: 22px; }
+            .sub { font-size: 12px; }
+        }
+        .container { max-width: 480px; margin: 0 auto; padding: 0 20px 80px; }
+        .card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 24px;
+            padding: 26px;
+        }
+        h2 { text-align: center; font-size: 20px; font-weight: 700; margin-bottom: 22px; }
+        .botoes { display: flex; gap: 12px; margin-bottom: 22px; }
+        .btn-perfil {
+            flex: 1;
+            padding: 16px 12px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .btn-perfil:hover { border-color: var(--azul-neon); }
+        .btn-perfil.selecionado { border-color: var(--dourado); background: rgba(255, 215, 0, 0.08); }
+        .btn-perfil .emoji { font-size: 26px; display: block; margin-bottom: 6px; }
+        .btn-perfil .txt { font-size: 11px; font-weight: 600; color: var(--branco); letter-spacing: 0.05em; }
+        .grupo { margin-bottom: 16px; }
+        .grupo label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--cinza); margin-bottom: 6px; text-transform: uppercase; }
+        .grupo input, .grupo select {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            color: var(--branco);
+            font-family: inherit;
+            font-size: 14px;
+        }
+        .grupo input:focus, .grupo select:focus { outline: none; border-color: var(--azul-neon); }
+        .grupo select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2300D4FF' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+        .grupo select option { background: var(--azul); }
+        .titulo-secao { font-size: 13px; font-weight: 600; color: var(--dourado); margin: 18px 0 12px; padding-bottom: 6px; border-bottom: 1px solid rgba(0, 212, 255, 0.1); }
+        .titulo-secao .icone { margin-right: 6px; }
+        .enviar {
+            width: 100%;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, var(--dourado) 0%, #FFA500 100%);
+            border: none;
+            border-radius: 60px;
+            color: var(--azul-escuro);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .enviar:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(255, 215, 0, 0.4); }
+        .enviar svg { width: 16px; height: 16px; fill: currentColor; }
+        .secao-form { display: none; }
+        .secao-form.ativa { display: block; }
+        .whats {
+            position: fixed; bottom: 20px; right: 20px;
+            width: 50px; height: 50px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 100;
+            box-shadow: 0 6px 25px rgba(37, 211, 102, 0.3);
+        }
+        .whats:hover { transform: scale(1.1); }
+        .whats svg { width: 24px; height: 24px; fill: white; }
+        .obs { font-size: 11px; color: var(--cinza); margin-top: 16px; text-align: center; font-style: italic; }
+        @media (max-width: 450px) { .botoes { flex-direction: column; } .card { padding: 20px; } }
+    </style>
+</head>
+<body>
+    <div class="bg-fixo"></div>
+    <div class="bg-textura" id="textura"></div>
+    <div class="bg-particulas" id="particulas"></div>
+    <div class="bg-luzes" id="luzes">
+        <div class="luz" id="luz1"></div>
+        <div class="luz dourada" id="luz2"></div>
+    </div>
+    
+    <header>
+        <a href="index.html" class="logo">MAV <span>&</span> MVP</a>
+        <p class="sub">Estrutura para Crescer</p>
+        <p class="autor">Por: Mauricio Batista</p>
+    </header>
+    
+    <div class="container">
+        <div class="card">
+            <h2>Agende sua Analise Gratis</h2>
+            <div class="botoes">
+                <button class="btn-perfil" id="btn-emp" onclick="mostrarForm('emp')">
+                    <span class="emoji">&#127970;</span>
+                    <span class="txt">EMPRESARIO</span>
+                </button>
+                <button class="btn-perfil" id="btn-vend" onclick="mostrarForm('vend')">
+                    <span class="emoji">&#128188;</span>
+                    <span class="txt">VENDEDOR</span>
+                </button>
+            </div>
+            
+            <div id="form-emp" class="secao-form">
+                <div class="grupo"><label>Nome Completo *</label><input type="text" id="emp-nome" placeholder="Seu nome completo"></div>
+                <div class="grupo"><label>Email *</label><input type="email" id="emp-email" placeholder="seu@email.com"></div>
+                <div class="grupo"><label>WhatsApp *</label><input type="tel" id="emp-whatsapp" placeholder="(DDD) 99999-9999"></div>
+                <div class="titulo-secao"><span class="icone">&#127970;</span>Dados da Empresa</div>
+                <div class="grupo"><label>Nome da Empresa</label><input type="text" id="emp-empresa" placeholder="Nome da sua empresa"></div>
+                <div class="grupo"><label>Tempo de Mercado</label>
+                    <select id="emp-tempo"><option value="">Selecione</option>
+                        <option value="Menos de 1 ano">Menos de 1 ano</option>
+                        <option value="1 a 3 anos">1 a 3 anos</option>
+                        <option value="3 a 5 anos">3 a 5 anos</option>
+                        <option value="5 a 10 anos">5 a 10 anos</option>
+                        <option value="Mais de 10 anos">Mais de 10 anos</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Faturamento Mensal</label>
+                    <select id="emp-faturamento"><option value="">Selecione</option>
+                        <option value="Ate R$ 5.000">Ate R$ 5.000</option>
+                        <option value="R$ 5.001 a R$ 15.000">R$ 5.001 a R$ 15.000</option>
+                        <option value="R$ 15.001 a R$ 30.000">R$ 15.001 a R$ 30.000</option>
+                        <option value="R$ 30.001 a R$ 50.000">R$ 30.001 a R$ 50.000</option>
+                        <option value="R$ 50.001 a R$ 100.000">R$ 50.001 a R$ 100.000</option>
+                        <option value="Acima de R$ 100.000">Acima de R$ 100.000</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Numero de Vendedores</label>
+                    <select id="emp-time"><option value="">Selecione</option>
+                        <option value="Somente eu">Somente eu</option>
+                        <option value="2 a 5 pessoas">2 a 5 pessoas</option>
+                        <option value="6 a 10 pessoas">6 a 10 pessoas</option>
+                        <option value="Mais de 10 pessoas">Mais de 10 pessoas</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Investe em Marketing/Mes</label>
+                    <select id="emp-marketing"><option value="">Selecione</option>
+                        <option value="Nao investe">Nao investe</option>
+                        <option value="Ate R$ 500">Ate R$ 500</option>
+                        <option value="R$ 501 a R$ 1.500">R$ 501 a R$ 1.500</option>
+                        <option value="R$ 1.501 a R$ 3.000">R$ 1.501 a R$ 3.000</option>
+                        <option value="Acima de R$ 3.000">Acima de R$ 3.000</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Ja fez Consultoria antes?</label>
+                    <select id="emp-consultoria"><option value="">Selecione</option>
+                        <option value="Sim, com resultados">Sim, com resultados</option>
+                        <option value="Sim, mas sem resultados">Sim, mas sem resultados</option>
+                        <option value="Nao, nunca fiz">Nao, nunca fiz</option>
+                    </select>
+                </div>
+                <div class="titulo-secao"><span class="icone">&#127919;</span>Objetivos e Desafios</div>
+                <div class="grupo"><label>Objetivo Principal</label>
+                    <select id="emp-objetivo"><option value="">Selecione</option>
+                        <option value="Aumentar vendas">Aumentar vendas</option>
+                        <option value="Faturamento mais estavel">Faturamento mais estavel</option>
+                        <option value="Organizar processos">Organizar processos de vendas</option>
+                        <option value="Diminuir dependencia do dono">Diminuir dependencia do dono</option>
+                        <option value="Aumentar ticket medio">Aumentar ticket medio</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Principal Desafio</label>
+                    <select id="emp-desafio"><option value="">Selecione</option>
+                        <option value="Faturamento instavel">Faturamento instavel</option>
+                        <option value="Falta de clientes">Falta de clientes</option>
+                        <option value="Processos desorganizados">Processos desorganizados</option>
+                        <option value="Equipe sem resultados">Equipe sem resultados</option>
+                        <option value="Vendas dependem de mim">Vendas dependem de mim</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Crescimento em 12 meses</label>
+                    <select id="emp-crescimento"><option value="">Selecione</option>
+                        <option value="20% a 30%">20% a 30%</option>
+                        <option value="50%">50%</option>
+                        <option value="100% (dobrar)">100% (dobrar)</option>
+                        <option value="Mais de 100%">Mais de 100%</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Investimento por mes</label>
+                    <select id="emp-investimento"><option value="">Selecione</option>
+                        <option value="Ate R$ 500">Ate R$ 500</option>
+                        <option value="R$ 500 a R$ 1.500">R$ 500 a R$ 1.500</option>
+                        <option value="R$ 1.500 a R$ 3.000">R$ 1.500 a R$ 3.000</option>
+                        <option value="R$ 3.000 a R$ 5.000">R$ 3.000 a R$ 5.000</option>
+                        <option value="Acima de R$ 5.000">Acima de R$ 5.000</option>
+                        <option value="Quero apenas analise gratis">Quero apenas analise gratis</option>
+                    </select>
+                </div>
+                <button class="enviar" onclick="enviarForm('emp')">SOLICITAR ANALISE gratis <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+            </div>
+            
+            <div id="form-vend" class="secao-form">
+                <div class="grupo"><label>Nome Completo *</label><input type="text" id="vend-nome" placeholder="Seu nome completo"></div>
+                <div class="grupo"><label>Email *</label><input type="email" id="vend-email" placeholder="seu@email.com"></div>
+                <div class="grupo"><label>WhatsApp *</label><input type="tel" id="vend-whatsapp" placeholder="(DDD) 99999-9999"></div>
+                <div class="titulo-secao"><span class="icone">&#128188;</span>Dados Profissionais</div>
+                <div class="grupo"><label>Area de Atuacao</label>
+                    <select id="vend-area"><option value="">Selecione</option>
+                        <option value="Vendas B2B">Vendas B2B</option>
+                        <option value="Vendas B2C">Vendas B2C</option>
+                        <option value="Varejo">Varejo</option>
+                        <option value="Imobiliario">Imobiliario</option>
+                        <option value="Automotivo">Automotivo</option>
+                        <option value="Tecnologia/SAAS">Tecnologia/SAAS</option>
+                        <option value="Servicos">Servicos</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Tipo de Abordagem</label>
+                    <select id="vend-abordagem"><option value="">Selecione</option>
+                        <option value="Presencial">Presencial</option>
+                        <option value="Remoto (Zoom/Teams)">Remoto (Zoom/Teams)</option>
+                        <option value="Telefone">Telefone</option>
+                        <option value="Misto">Misto</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Nivel Hierarquico</label>
+                    <select id="vend-nivel"><option value="">Selecione</option>
+                        <option value="Junior">Junior</option>
+                        <option value="Pleno">Pleno</option>
+                        <option value="Senior">Senior</option>
+                        <option value="Gerente/Supervisor">Gerente/Supervisor</option>
+                        <option value="Dono de negocio">Dono de negocio</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Tempo de Experiencia</label>
+                    <select id="vend-tempo"><option value="">Selecione</option>
+                        <option value="Menos de 1 ano">Menos de 1 ano</option>
+                        <option value="1 a 2 anos">1 a 2 anos</option>
+                        <option value="2 a 5 anos">2 a 5 anos</option>
+                        <option value="5 a 10 anos">5 a 10 anos</option>
+                        <option value="Mais de 10 anos">Mais de 10 anos</option>
+                    </select>
+                </div>
+                <div class="titulo-secao"><span class="icone">&#128200;</span>Performance e Metas</div>
+                <div class="grupo"><label>Vendas por Mes</label>
+                    <select id="vend-vendas"><option value="">Selecione</option>
+                        <option value="1 a 3">1 a 3</option>
+                        <option value="4 a 7">4 a 7</option>
+                        <option value="8 a 12">8 a 12</option>
+                        <option value="13 a 20">13 a 20</option>
+                        <option value="Mais de 20">Mais de 20</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Bate a Meta?</label>
+                    <select id="vend-meta"><option value="">Selecione</option>
+                        <option value="Sempre">Sempre</option>
+                        <option value="Frequentemente">Frequentemente</option>
+                        <option value="As vezes">As vezes</option>
+                        <option value="Raramente">Raramente</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Ticket Medio</label>
+                    <select id="vend-ticket"><option value="">Selecione</option>
+                        <option value="Ate R$ 500">Ate R$ 500</option>
+                        <option value="R$ 501 a R$ 2.000">R$ 501 a R$ 2.000</option>
+                        <option value="R$ 2.001 a R$ 5.000">R$ 2.001 a R$ 5.000</option>
+                        <option value="Acima de R$ 5.000">Acima de R$ 5.000</option>
+                    </select>
+                </div>
+                <div class="titulo-secao"><span class="icone">&#127919;</span>Objetivos</div>
+                <div class="grupo"><label>Maior Desafio</label>
+                    <select id="vend-desafio"><option value="">Selecione</option>
+                        <option value="Fechar vendas">Fechar vendas</option>
+                        <option value="Prospectar clientes">Prospectar clientes</option>
+                        <option value="Lidar com objecoes">Lidar com objecoes</option>
+                        <option value="Manter constancia">Manter constancia</option>
+                        <option value="Aumentar ticket medio">Aumentar ticket medio</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Aumentar Renda</label>
+                    <select id="vend-renda"><option value="">Selecione</option>
+                        <option value="20% a 30%">20% a 30%</option>
+                        <option value="50%">50%</option>
+                        <option value="100%">100%</option>
+                        <option value="Mais de 100%">Mais de 100%</option>
+                    </select>
+                </div>
+                <div class="grupo"><label>Investimento em formacao</label>
+                    <select id="vend-investimento"><option value="">Selecione</option>
+                        <option value="Nao posso investir">Nao posso investir</option>
+                        <option value="Ate R$ 200/mes">Ate R$ 200/mes</option>
+                        <option value="R$ 200 a R$ 500/mes">R$ 200 a R$ 500/mes</option>
+                        <option value="R$ 500 a R$ 1.000/mes">R$ 500 a R$ 1.000/mes</option>
+                        <option value="Acima de R$ 1.000/mes">Acima de R$ 1.000/mes</option>
+                        <option value="Quero apenas a call gratis">Quero apenas a call gratis</option>
+                    </select>
+                </div>
+                <button class="enviar" onclick="enviarForm('vend')">CALL gratis DE DIRECIONAMENTO <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+            </div>
+            
+            <p class="obs">Preencha os campos obrigatorios e clique no botao para prosseguir</p>
+        </div>
+    </div>
+    
+    <a href="https://wa.me/5568992340055" class="whats">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+    
+    <script>
+        const textura = document.getElementById('textura');
+        const luz1 = document.getElementById('luz1');
+        const luz2 = document.getElementById('luz2');
+        const particulasContainer = document.getElementById('particulas');
+        
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            textura.style.transform = 'translate(' + (x * 20) + 'px, ' + (y * 20) + 'px)';
+            luz1.style.left = (30 + x * 40) + '%';
+            luz1.style.top = (20 + y * 30) + '%';
+            luz2.style.right = (30 + x * 40) + '%';
+            luz2.style.bottom = (20 + y * 30) + '%';
+        });
+        
+        for (let i = 0; i < 25; i++) {
+            const particula = document.createElement('div');
+            particula.className = 'particula';
+            particula.style.left = (Math.random() * 100) + '%';
+            particula.style.animationDelay = (Math.random() * 10) + 's';
+            particula.style.animationDuration = (8 + Math.random() * 6) + 's';
+            particulasContainer.appendChild(particula);
+        }
+        
+        function mostrarForm(tipo) {
+            document.getElementById('btn-emp').classList.remove('selecionado');
+            document.getElementById('btn-vend').classList.remove('selecionado');
+            document.getElementById('form-emp').classList.remove('ativa');
+            document.getElementById('form-vend').classList.remove('ativa');
+            document.getElementById('btn-' + tipo).classList.add('selecionado');
+            document.getElementById('form-' + tipo).classList.add('ativa');
+        }
+        
+        function enviarForm(tipo) {
+            var nome = document.getElementById(tipo + '-nome').value.trim();
+            var email = document.getElementById(tipo + '-email').value.trim();
+            var whatsapp = document.getElementById(tipo + '-whatsapp').value.trim();
+            
+            if (!nome || !email || !whatsapp) {
+                alert('Preencha os campos obrigatorios: Nome, Email e WhatsApp');
+                return false;
+            }
+            
+            var msg = '';
+            
+            if (tipo === 'emp') {
+                msg = '*NOVO LEAD - MAV (Empresario)*\n\n';
+                msg += 'Oi, quero marcar minha analise gratuita do MAV. Segue meus dados:\n\n';
+                msg += '*DADOS PESSOAIS*\nNome: ' + nome + '\nEmail: ' + email + '\nWhatsApp: ' + whatsapp + '\n\n';
+                msg += '*DADOS DA EMPRESA*\n';
+                msg += 'Empresa: ' + (document.getElementById('emp-empresa').value || 'Nao informado') + '\n';
+                msg += 'Tempo: ' + (document.getElementById('emp-tempo').value || 'Nao informado') + '\n';
+                msg += 'Faturamento: ' + (document.getElementById('emp-faturamento').value || 'Nao informado') + '\n';
+                msg += 'Equipe: ' + (document.getElementById('emp-time').value || 'Nao informado') + '\n';
+                msg += 'Marketing: ' + (document.getElementById('emp-marketing').value || 'Nao informado') + '\n';
+                msg += 'Ja fez Consultoria: ' + (document.getElementById('emp-consultoria').value || 'Nao informado') + '\n\n';
+                msg += '*OBJETIVOS*\n';
+                msg += 'Objetivo: ' + (document.getElementById('emp-objetivo').value || 'Nao informado') + '\n';
+                msg += 'Desafio: ' + (document.getElementById('emp-desafio').value || 'Nao informado') + '\n';
+                msg += 'Crescimento: ' + (document.getElementById('emp-crescimento').value || 'Nao informado') + '\n';
+                msg += 'Investimento: ' + (document.getElementById('emp-investimento').value || 'Nao informado');
+            } else {
+                msg = '*NOVO LEAD - MVP (Vendedor)*\n\n';
+                msg += 'Oi, quero marcar minha call de direcionamento gratuita do MVP. Segue meus dados:\n\n';
+                msg += '*DADOS PESSOAIS*\nNome: ' + nome + '\nEmail: ' + email + '\nWhatsApp: ' + whatsapp + '\n\n';
+                msg += '*DADOS PROFISSIONAIS*\n';
+                msg += 'Area: ' + (document.getElementById('vend-area').value || 'Nao informado') + '\n';
+                msg += 'Abordagem: ' + (document.getElementById('vend-abordagem').value || 'Nao informado') + '\n';
+                msg += 'Nivel: ' + (document.getElementById('vend-nivel').value || 'Nao informado') + '\n';
+                msg += 'Experiencia: ' + (document.getElementById('vend-tempo').value || 'Nao informado') + '\n\n';
+                msg += '*PERFORMANCE*\n';
+                msg += 'Vendas/Mes: ' + (document.getElementById('vend-vendas').value || 'Nao informado') + '\n';
+                msg += 'Bate Meta: ' + (document.getElementById('vend-meta').value || 'Nao informado') + '\n';
+                msg += 'Ticket: ' + (document.getElementById('vend-ticket').value || 'Nao informado') + '\n\n';
+                msg += '*OBJETIVOS*\n';
+                msg += 'Desafio: ' + (document.getElementById('vend-desafio').value || 'Nao informado') + '\n';
+                msg += 'Aumentar Renda: ' + (document.getElementById('vend-renda').value || 'Nao informado') + '\n';
+                msg += 'Investimento: ' + (document.getElementById('vend-investimento').value || 'Nao informado');
+            }
+            
+            var url = 'https://wa.me/5568992340055?text=' + encodeURIComponent(msg);
+            window.open(url, '_blank');
+            return false;
+        }
+        
+        document.querySelectorAll('input[type="tel"]').forEach(function(input) {
+            input.addEventListener('input', function(e) {
+                var v = e.target.value.replace(/\D/g, '');
+                if (v.length > 0) {
+                    if (v.length <= 2) v = '(' + v;
+                    else if (v.length <= 7) v = '(' + v.slice(0,2) + ') ' + v.slice(2);
+                    else v = '(' + v.slice(0,2) + ') ' + v.slice(2,7) + '-' + v.slice(7,11);
+                }
+                e.target.value = v;
+            });
+        });
+        
+        window.onload = function() {
+            var p = new URLSearchParams(window.location.search);
+            var t = p.get('tipo');
+            if (t === 'vend' || t === 'vendedor') mostrarForm('vend');
+            else mostrarForm('emp');
+        };
+    </script>
+</body>
+</html>

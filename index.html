@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Os 3 Pilares Invisíveis do Crescimento — MAV & MVP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --azul-escuro: #050A10;
+            --azul-medio: #0A1520;
+            --azul-claro: #0F1F30;
+            --azul-neon: #00D4FF;
+            --dourado: #FFD700;
+            --branco: #FAFAFA;
+            --cinza: #9AA5A9;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--azul-escuro);
+            color: var(--branco);
+            font-weight: 400;
+            line-height: 1.8;
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* ================================
+           FUNDO AZUL ESCURO COM TEXTURA
+           ================================ */
+        
+        .bg-fixo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -3;
+            background: linear-gradient(180deg, var(--azul-escuro) 0%, var(--azul-medio) 50%, var(--azul-escuro) 100%);
+        }
+
+        .bg-textura {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -2;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+            opacity: 0.6;
+            transition: transform 0.1s ease-out;
+            transform-origin: center center;
+        }
+
+        /* ================================
+           PARTÍCULAS FLUTUANTES
+           ================================ */
+        
+        .bg-particulas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particula {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--dourado);
+            border-radius: 50%;
+            opacity: 0;
+            animation: flutuar 10s infinite ease-in-out;
+        }
+
+        .particula:nth-child(2n) {
+            background: var(--azul-neon);
+            animation-duration: 12s;
+            animation-delay: -2s;
+        }
+
+        .particula:nth-child(3n) {
+            width: 3px;
+            height: 3px;
+            animation-duration: 8s;
+            animation-delay: -5s;
+        }
+
+        @keyframes flutuar {
+            0% { 
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% { 
+                opacity: 0.4;
+            }
+            50% { 
+                transform: translateY(50vh) translateX(30px) scale(1);
+                opacity: 0.4;
+            }
+            90% { 
+                opacity: 0.4;
+            }
+            100% { 
+                transform: translateY(-10vh) translateX(-20px) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* ================================
+           LUZES INTERATIVAS
+           ================================ */
+        
+        .bg-luzes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .luz {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.06) 0%, transparent 70%);
+            transition: all 0.5s ease-out;
+        }
+
+        .luz.dourada {
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.04) 0%, transparent 70%);
+        }
+
+        /* ================================
+           ANIMAÇÕES
+           ================================ */
+        
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ================================
+           CONTAINER
+           ================================ */
+        
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 0 24px;
+            }
+        }
+
+        /* ================================
+           HEADER PREMIUM
+           ================================ */
+        
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 24px 0;
+            background: linear-gradient(180deg, rgba(10, 21, 32, 0.95) 0%, transparent 100%);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+        
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .autor-header {
+            font-size: 10px;
+            color: var(--dourado);
+            margin-top: 2px;
+            letter-spacing: 0.1em;
+            font-weight: 500;
+        }
+
+        @media (max-width: 600px) {
+            .header-inner {
+                padding: 0 24px;
+                justify-content: center;
+            }
+            
+            .header-left {
+                align-items: center;
+                margin-bottom: 8px;
+                width: 100%;
+            }
+            
+            .autor-header {
+                font-size: 9px;
+            }
+            
+            .header-cta {
+                font-size: 11px;
+                padding: 10px 20px;
+            }
+        }
+
+        .logo {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--branco);
+            letter-spacing: 0.1em;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--dourado);
+        }
+
+        .autor-header {
+            font-size: 11px;
+            color: var(--dourado);
+            margin-top: 4px;
+            letter-spacing: 0.1em;
+            font-weight: 500;
+        }
+
+        .header-cta {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--azul-escuro);
+            background: var(--dourado);
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+        }
+
+        .header-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        /* ================================
+           ESCOLHA / DIRECIONAMENTO PREMIUM
+           ================================ */
+        
+        .escolha-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 140px 0 80px;
+            text-align: center;
+        }
+
+        .escolha-content {
+            max-width: 800px;
+        }
+
+        .escolha-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--dourado);
+            margin-bottom: 40px;
+            padding: 12px 24px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 50px;
+            background: rgba(255, 215, 0, 0.05);
+        }
+
+        .escolha-badge svg {
+            fill: var(--dourado);
+        }
+
+        .escolha-content h1 {
+            font-size: clamp(40px, 7vw, 64px);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--branco) 0%, rgba(255,255,255,0.7) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .escolha-content p {
+            font-size: 18px;
+            color: var(--cinza);
+            margin-bottom: 60px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.7;
+        }
+
+        .opcoes {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .opcao-btn {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 48px 56px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 24px;
+            cursor: pointer;
+            text-decoration: none;
+            min-width: 280px;
+            max-width: 320px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .opcao-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--dourado), transparent);
+            transform: scaleX(0);
+            transition: transform 0.5s ease;
+        }
+
+        .opcao-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            padding: 1px;
+            background: linear-gradient(145deg, rgba(0, 212, 255, 0.5), transparent, rgba(255, 215, 0, 0.3));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .opcao-btn:hover {
+            transform: translateY(-12px);
+            background: rgba(0, 212, 255, 0.05);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3), 0 0 40px rgba(0, 212, 255, 0.1);
+        }
+
+        .opcao-btn:hover::before {
+            transform: scaleX(1);
+        }
+
+        .opcao-btn:hover::after {
+            opacity: 1;
+        }
+
+        .opcao-btn .icon {
+            font-size: 52px;
+            filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.5));
+            transition: transform 0.5s ease;
+        }
+
+        .opcao-btn:hover .icon {
+            transform: scale(1.1);
+        }
+
+        .opcao-btn .icon-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--branco);
+            letter-spacing: 0.1em;
+        }
+
+        .opcao-btn .arrow {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.4s ease;
+        }
+
+        .opcao-btn .arrow svg {
+            width: 14px;
+            height: 14px;
+            fill: var(--azul-neon);
+        }
+
+        .opcao-btn:hover .arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .ou-divider {
+            font-size: 12px;
+            color: var(--azul-neon);
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0 16px;
+        }
+
+        /* ================================
+           SEÇÕES DE CONTEÚDO
+           ================================ */
+        
+        .section {
+            padding: 120px 0;
+        }
+
+        .section-divider {
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
+            margin: 0;
+        }
+
+        .section-number {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            color: var(--dourado);
+            margin-bottom: 24px;
+            display: block;
+        }
+
+        .autor-metodo {
+            font-size: 13px;
+            color: var(--dourado);
+            font-style: italic;
+            margin-top: 8px;
+            margin-bottom: 4px;
+        }
+        
+        .definicao-metodo {
+            font-size: 12px;
+            color: var(--cinza);
+            margin-top: 0;
+            margin-bottom: 24px;
+            letter-spacing: 0.05em;
+        }
+
+        .section h2 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 28px;
+            color: var(--branco);
+            line-height: 1.2;
+        }
+
+        .section h3 {
+            font-size: 26px;
+            font-weight: 600;
+            margin: 48px 0 20px;
+            color: var(--branco);
+        }
+
+        .section p {
+            font-size: 17px;
+            color: var(--cinza);
+            margin-bottom: 24px;
+        }
+
+        .destaque {
+            background: rgba(255, 215, 0, 0.08);
+            border-left: 3px solid var(--dourado);
+            padding: 32px 36px;
+            margin: 48px 0;
+            border-radius: 0 16px 16px 0;
+        }
+
+        .destaque p {
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--branco);
+            margin: 0;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .destaque-cinza {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 32px 36px;
+            margin: 40px 0;
+            border-radius: 16px;
+        }
+
+        .destaque-cinza p {
+            font-size: 16px;
+            color: var(--cinza);
+            margin: 0;
+            font-style: italic;
+        }
+
+        /* ================================
+           LISTAS PREMIUM
+           ================================ */
+        
+        .lista-itens {
+            margin: 40px 0;
+        }
+
+        .lista-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .lista-item:last-child {
+            border-bottom: none;
+        }
+
+        .lista-item .bullet {
+            width: 8px;
+            height: 8px;
+            background: var(--dourado);
+            border-radius: 50%;
+            margin-top: 8px;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .lista-item p {
+            margin: 0;
+            font-size: 16px;
+            color: var(--cinza);
+        }
+
+        /* ================================
+           PILARES PREMIUM
+           ================================ */
+        
+        .pilares {
+            margin: 72px 0;
+        }
+
+        .pilar-card {
+            position: relative;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-radius: 24px;
+            padding: 48px;
+            margin-bottom: 28px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .pilar-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--dourado), transparent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .pilar-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 215, 0, 0.4);
+            background: rgba(0, 212, 255, 0.03);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .pilar-card:hover::before {
+            opacity: 1;
+        }
+
+        .pilar-numero {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            color: var(--azul-neon);
+            margin-bottom: 20px;
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 30px;
+        }
+
+        .pilar-card h3 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--branco);
+            margin-bottom: 20px;
+            margin-top: 0;
+        }
+
+        .pilar-card p {
+            font-size: 16px;
+            margin-bottom: 0;
+        }
+
+        .pilar-frase {
+            margin-top: 28px;
+            padding-top: 28px;
+            border-top: 1px solid rgba(255, 215, 0, 0.2);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dourado);
+            font-style: italic;
+        }
+
+        /* ================================
+           MVP PILARES
+           ================================ */
+        
+        .mvp-pilares {
+            margin: 56px 0;
+        }
+
+        .mvp-pilar {
+            display: flex;
+            align-items: flex-start;
+            gap: 32px;
+            padding: 40px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .mvp-pilar:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 700px) {
+            .mvp-pilar {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+
+        .mvp-pilar-numero {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--azul-neon);
+            opacity: 0.3;
+            min-width: 70px;
+            line-height: 1;
+            font-style: italic;
+        }
+
+        .mvp-pilar-content h4 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--branco);
+            margin-bottom: 16px;
+        }
+
+        .mvp-pilar-content p {
+            font-size: 16px;
+            color: var(--cinza);
+            margin: 0;
+            line-height: 1.7;
+        }
+
+        .mvp-pilar-frase {
+            margin-top: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dourado);
+            font-style: italic;
+        }
+
+        /* ================================
+           CTA SECTION PREMIUM
+           ================================ */
+        
+        .cta-section {
+            padding: 100px 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 212, 255, 0.02) 50%, transparent 100%);
+            margin-top: 80px;
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .cta-content {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .cta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--azul-neon);
+            margin-bottom: 24px;
+            padding: 10px 20px;
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            border-radius: 50px;
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .cta-badge svg {
+            fill: var(--azul-neon);
+        }
+
+        .cta-section h3 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--branco);
+            margin-bottom: 20px;
+        }
+
+        .cta-section p {
+            font-size: 16px;
+            color: var(--cinza);
+            margin-bottom: 40px;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            background: linear-gradient(135deg, var(--dourado) 0%, #FFA500 100%);
+            color: var(--azul-escuro);
+            padding: 20px 44px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 60px;
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.4);
+        }
+
+        .cta-button svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+            transition: transform 0.3s ease;
+        }
+
+        .cta-button:hover svg {
+            transform: translateX(4px);
+        }
+
+        /* ================================
+           BARREIRA SECTION
+           ================================ */
+        
+        .barreira-section {
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        .barreira-section h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 28px;
+        }
+
+        /* ================================
+           FOOTER PREMIUM
+           ================================ */
+        
+        footer {
+            padding: 80px 0;
+            text-align: center;
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .footer-logo {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            color: var(--branco);
+            margin-bottom: 20px;
+        }
+
+        .footer-logo span {
+            color: var(--dourado);
+        }
+
+        footer p {
+            font-size: 14px;
+            color: var(--cinza);
+        }
+
+        footer .cta-footer {
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--cinza);
+        }
+
+        footer .cta-footer a {
+            color: var(--dourado);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        footer .cta-footer a:hover {
+            color: var(--branco);
+        }
+
+        footer .autor-rodape {
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--dourado);
+            font-style: italic;
+        }
+
+        /* ================================
+           WHATSAPP PREMIUM
+           ================================ */
+        
+        .whatsapp-float {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #25D366 0%, #1FB855 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            box-shadow: 0 10px 40px rgba(37, 211, 102, 0.3);
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1) translateY(-4px);
+            box-shadow: 0 15px 50px rgba(37, 211, 102, 0.4);
+        }
+
+        .whatsapp-float svg {
+            width: 30px;
+            height: 30px;
+            fill: white;
+        }
+
+        @media (max-width: 600px) {
+            .whatsapp-float {
+                width: 52px;
+                height: 52px;
+                bottom: 24px;
+                right: 24px;
+            }
+            
+            .whatsapp-float svg {
+                width: 26px;
+                height: 26px;
+            }
+        }
+
+        /* ================================
+           RESPONSIVE
+           ================================ */
+        
+        @media (max-width: 900px) {
+            .opcoes {
+                flex-direction: column;
+            }
+            
+            .ou-divider {
+                display: none;
+            }
+            
+            .opcao-btn {
+                width: 100%;
+                max-width: 340px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header-inner {
+                padding: 0 24px;
+            }
+            
+            .escolha-section {
+                padding: 120px 0 60px;
+            }
+            
+            .section {
+                padding: 80px 0;
+            }
+            
+            .section h2 {
+                font-size: 28px;
+            }
+            
+            .section h3 {
+                font-size: 22px;
+            }
+            
+            .pilar-card {
+                padding: 36px;
+            }
+            
+            .pilar-card h3 {
+                font-size: 24px;
+            }
+            
+            .cta-section h3 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fundos -->
+    <div class="bg-fixo"></div>
+    <div class="bg-textura" id="textura"></div>
+    <div class="bg-particulas" id="particulas"></div>
+    <div class="bg-luzes" id="luzes">
+        <div class="luz" id="luz1"></div>
+        <div class="luz dourada" id="luz2"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-inner">
+            <div class="header-left">
+                <a href="#" class="logo">MAV <span>&</span> MVP</a>
+                <p class="autor-header">Por: Mauricio Batista</p>
+            </div>
+            <a href="formulario.html?tipo=emp" class="header-cta">Falar no WhatsApp</a>
+        </div>
+    </header>
+
+    <!-- Seção de Escolha / Direcionamento -->
+    <section class="escolha-section" id="inicio">
+        <div class="container escolha-content">
+            <span class="escolha-badge fade-up">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                Escolha seu caminho
+            </span>
+            <h1 class="fade-up">Você é<br>empresário ou<br>vendedor?</h1>
+            <p class="fade-up">Dois conteúdos distintos para você aprender exatamente o que precisa para crescer. Escolha abaixo:</p>
+            
+            <div class="opcoes fade-up">
+                <a href="#mav-ebook" class="opcao-btn">
+                    <span class="icon">🏢</span>
+                    <span class="icon-text">SOU EMPRESÁRIO</span>
+                    <span class="arrow">
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </a>
+                
+                <span class="ou-divider">ou</span>
+                
+                <a href="#mvp-ebook" class="opcao-btn">
+                    <span class="icon">💼</span>
+                    <span class="icon-text">SOU VENDEDOR</span>
+                    <span class="arrow">
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================
+       SEÇÃO MAV — PARA EMPRESÁRIOS
+       ================================ -->
+    
+    <hr class="section-divider">
+
+    <section id="mav-ebook" class="section">
+        <div class="container">
+            <span class="section-number fade-up">MAV — Para Empresários</span>
+            <p class="autor-metodo fade-up">Por: Mauricio Batista</p>
+            <p class="definicao-metodo fade-up">Método de Aceleração de Vendas</p>
+            <h2 class="fade-up">Os 3 Pilares Invisíveis do Crescimento</h2>
+            <p class="fade-up">Por que a maioria dos negócios tenta vender mais, mas continua travada no mesmo nível.</p>
+
+            <!-- O Mito da Divulgação -->
+            <span class="section-number fade-up" style="margin-top: 72px;">01 — O Mito da Divulgação</span>
+            <h3 class="fade-up">Se vender fosse só divulgar, todo mundo crescia.</h3>
+            <p class="fade-up">A maioria dos empresários acredita que o problema está na falta de visibilidade. Que precisam de mais posts, mais anúncios, mais presença nas redes.</p>
+            <p class="fade-up">Mas a realidade é outra.</p>
+            
+            <div class="destaque fade-up">
+                <p>O esforço sem direção gera apenas cansaço e inconsistência.</p>
+            </div>
+
+            <div class="destaque-cinza fade-up">
+                <p>Você trabalha incansavelmente em marketing, mas o faturamento continua oscilando. Você nunca consegue passar de um certo patamar, por mais que se esforce.</p>
+            </div>
+
+            <!-- O Diagnóstico Real -->
+            <span class="section-number fade-up" style="margin-top: 72px;">02 — O Diagnóstico Real</span>
+            <h3 class="fade-up">A maioria dos negócios não tem um problema de vendas.</h3>
+            <p class="fade-up">Tem um problema de <strong>estrutura</strong>.</p>
+            <p class="fade-up">Você pode ter o melhor produto, a melhor oferta e o melhor marketing do mundo. Mas se não existe uma estrutura comercial sólida por trás, as vendas serão sempre instáveis e imprevisíveis.</p>
+
+            <!-- A Nova Mentalidade -->
+            <span class="section-number fade-up" style="margin-top: 72px;">03 — A Nova Mentalidade</span>
+            <h3 class="fade-up">Crescimento não vem de mais ideias.</h3>
+            <p class="fade-up">Vem de menos bagunça.</p>
+            <p class="fade-up">A complexidade trava a execução. A simplicidade estruturada escala o lucro.</p>
+            
+            <div class="destaque fade-up">
+                <p>Você não precisa de mais clientes agora. Você precisa de uma estrutura que suporte os clientes que virão.</p>
+            </div>
+
+            <!-- O Mapa do Crescimento — Os 3 Pilares -->
+            <span class="section-number fade-up" style="margin-top: 72px;">04 — O Mapa do Crescimento</span>
+            <h3 class="fade-up">Todo negócio sólido se apoia em três pilares fundamentais.</h3>
+            
+            <div class="pilares">
+                <div class="pilar-card fade-up">
+                    <span class="pilar-numero">PILAR 01</span>
+                    <h3>Clareza Estratégica</h3>
+                    <p>Clareza não é saber quem você é. É saber quem compra de você. Quais são os clientes ideais, quais problemas você resolve e por que eles escolhem você.</p>
+                    <p class="pilar-frase">SEM CLAREZA, VENDER VIRA INSISTÊNCIA.</p>
+                </div>
+
+                <div class="pilar-card fade-up">
+                    <span class="pilar-numero">PILAR 02</span>
+                    <h3>Processo Comercial</h3>
+                    <p>Venda não é um evento isolado. É uma sequência lógica e replicável. Do primeiro contato até o fechamento e além.</p>
+                    <p class="pilar-frase">SEM PROCESSO, NÃO HÁ PREVISIBILIDADE.</p>
+                </div>
+
+                <div class="pilar-card fade-up">
+                    <span class="pilar-numero">PILAR 03</span>
+                    <h3>Constância Operacional</h3>
+                    <p>Negócio que depende de "picos" vive em instabilidade. O faturamento oscila drasticamente, o crescimento trava por falta de ritmo, e o dono vive apagando incêndios.</p>
+                    <p class="pilar-frase">CONSTÂNCIA É O QUE SEPARA AMADORES DE PROFISSIONAIS.</p>
+                </div>
+            </div>
+
+            <!-- A Barreira Invisível -->
+            <div class="barreira-section fade-up">
+                <span class="section-number">A BARREIRA INVISÍVEL</span>
+                <h2>A falta desses pilares é o "teto de vidro" do seu faturamento.</h2>
+                <p style="max-width: 600px; margin: 0 auto; color: var(--cinza); font-size: 17px;">Você não vê, mas está ali, travando seu crescimento. Não importa quanto você se esforce em vendas e marketing.</p>
+            </div>
+
+            <!-- A Transição Necessária -->
+            <div class="destaque fade-up" style="margin-top: 48px;">
+                <p>A TRANSIÇÃO NECESSÁRIA: Identificar o erro é o primeiro passo para parar de perder dinheiro. Este material existe para mostrar exatamente onde está a falha na sua estrutura antes que você tente vender mais uma vez sem base.</p>
+            </div>
+
+            <!-- CTA MAV -->
+            <div class="cta-section fade-up">
+                <div class="cta-content">
+                    <span class="cta-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        Para Empresários
+                    </span>
+                    <h3>Pronto para estruturar seu crescimento?</h3>
+                    <p>Preencha o formulário para agendar sua análise gratuita e descobrir os gargalos que travam seu crescimento.</p>
+                    <a href="formulario.html?tipo=emp" class="cta-button">
+                        DIAGNÓSTICO GRÁTIS
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- ================================
+       SEÇÃO MVP — PARA VENDEDORES
+       ================================ -->
+    
+    <section id="mvp-ebook" class="section">
+        <div class="container">
+            <span class="section-number fade-up">MVP — Para Vendedores</span>
+            <p class="autor-metodo fade-up">Por: Mauricio Batista</p>
+            <p class="definicao-metodo fade-up">Mentoria de Vendas Previsíveis</p>
+            <h2 class="fade-up">Os 3 Pilares das Vendas Profissionais</h2>
+            <p class="fade-up">Por que a maioria dos vendedores trabalha muito, mas nunca consegue resultados previsíveis.</p>
+
+            <!-- Pilar 1 — Posicionamento -->
+            <span class="section-number fade-up" style="margin-top: 72px;">01 — Posicionamento</span>
+            <h3 class="fade-up">Como o vendedor é percebido.</h3>
+            <p class="fade-up">Envolve postura profissional, autoridade na conversa, sair do papel de "tirador de pedido" e condução estratégica da negociação.</p>
+            
+            <div class="lista-itens fade-up">
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Postura profissional em todas as interações</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Autoridade natural sem agressividade</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Controle total da conversa e do ritmo</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Condução estratégica até a decisão de compra</p>
+                </div>
+            </div>
+
+            <div class="destaque fade-up">
+                <p>VENDEDOR SEM POSICIONAMENTO VIRA PEDINTE.</p>
+            </div>
+
+            <!-- Pilar 2 — Processo Pessoal -->
+            <span class="section-number fade-up" style="margin-top: 72px;">02 — Processo Pessoal de Vendas</span>
+            <h3 class="fade-up">Como o vendedor vende, sempre do mesmo jeito.</h3>
+            <p class="fade-up">Não é um script engessado. É um roteiro mental que permite diagnosticar, conduzir e fechar com consistência.</p>
+            
+            <div class="lista-itens fade-up">
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Sequência lógica de abordagem e qualificação</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Diagnóstico real das necessidades do cliente</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Condução da decisão sem pressão</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Fechamento limpo e natural</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Follow-up profissional e sistemático</p>
+                </div>
+            </div>
+
+            <div class="destaque fade-up">
+                <p>VENDA BOA É REPLICÁVEL.</p>
+            </div>
+
+            <!-- Pilar 3 — Gestão de Performance -->
+            <span class="section-number fade-up" style="margin-top: 72px;">03 — Gestão de Performance</span>
+            <h3 class="fade-up">Como o vendedor cresce de forma previsível.</h3>
+            <p class="fade-up">Sem métricas e controle, você está no escuro. Performance sem gestão é ilusão.</p>
+            
+            <div class="lista-itens fade-up">
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Controle rigoroso de leads e oportunidades</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Leitura de métricas pessoais (conversão, ticket, ciclo)</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Identificação e correção de gargalos</p>
+                </div>
+                <div class="lista-item">
+                    <span class="bullet"></span>
+                    <p>Constância de ações e evolução contínua</p>
+                </div>
+            </div>
+
+            <div class="destaque fade-up">
+                <p>PERFORMANCE SEM CONTROLE É ILUSÃO.</p>
+            </div>
+
+            <!-- Os 3 Pilares MVP -->
+            <span class="section-number fade-up" style="margin-top: 72px;">RESUMO — Os 3 Pilares</span>
+            <div class="mvp-pilares fade-up">
+                <div class="mvp-pilar">
+                    <span class="mvp-pilar-numero">01</span>
+                    <div class="mvp-pilar-content">
+                        <h4>Posicionamento</h4>
+                        <p>Como ser percebido como consultor estratégico, não como pedinte. Autoridade, postura e controle da negociação.</p>
+                        <p class="mvp-pilar-frase">Vendedor sem posicionamento vira pedinte.</p>
+                    </div>
+                </div>
+
+                <div class="mvp-pilar">
+                    <span class="mvp-pilar-numero">02</span>
+                    <div class="mvp-pilar-content">
+                        <h4>Processo Pessoal</h4>
+                        <p>Um roteiro mental replicável para diagnosticar, conduzir e fechar vendas de forma consistente.</p>
+                        <p class="mvp-pilar-frase">Venda boa é replicável.</p>
+                    </div>
+                </div>
+
+                <div class="mvp-pilar">
+                    <span class="mvp-pilar-numero">03</span>
+                    <div class="mvp-pilar-content">
+                        <h4>Gestão de Performance</h4>
+                        <p>Métricas, controle e correção de rota para crescer de forma previsível e sustentável.</p>
+                        <p class="mvp-pilar-frase">Performance sem controle é ilusão.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA MVP -->
+            <div class="cta-section fade-up">
+                <div class="cta-content">
+                    <span class="cta-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        Para Vendedores
+                    </span>
+                    <h3>Pronto para profissionalizar sua carreira?</h3>
+                    <p>Preencha o formulário para agendar sua call de direcionamento gratuita e conhecer o MVP.</p>
+                    <a href="formulario.html?tipo=vend" class="cta-button">
+                        CALL GRÁTIS DE DIRECIONAMENTO
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-logo">MAV <span>&</span> MVP</div>
+            <p>Estrutura para Crescer</p>
+            <p class="cta-footer">Crescimento não é força. <a href="#inicio">É estrutura.</a></p>
+            <p class="autor-rodape">Por: Mauricio Batista</p>
+        </div>
+    </footer>
+
+    <!-- WhatsApp -->
+    <a href="https://wa.me/5568992340055" class="whatsapp-float" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+    </a>
+
+    <script>
+        // ================================
+        // FUNDO INTERATIVO
+        // ================================
+        
+        const textura = document.getElementById('textura');
+        const luz1 = document.getElementById('luz1');
+        const luz2 = document.getElementById('luz2');
+        const particulasContainer = document.getElementById('particulas');
+        
+        // Mouse move - textura e luzes seguem
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            // Textura se move levemente
+            textura.style.transform = `translate(${x * 20}px, ${y * 20}px)`;
+            
+            // Luzes seguem o mouse com atraso
+            luz1.style.left = `${30 + x * 40}%`;
+            luz1.style.top = `${20 + y * 30}%`;
+            
+            luz2.style.right = `${30 + x * 40}%`;
+            luz2.style.bottom = `${20 + y * 30}%`;
+        });
+        
+        // Criar partículas flutuantes
+        function criarParticulas() {
+            const numParticulas = 25;
+            
+            for (let i = 0; i < numParticulas; i++) {
+                const particula = document.createElement('div');
+                particula.className = 'particula';
+                particula.style.left = Math.random() * 100 + '%';
+                particula.style.animationDelay = Math.random() * 10 + 's';
+                particula.style.animationDuration = (8 + Math.random() * 6) + 's';
+                particulasContainer.appendChild(particula);
+            }
+        }
+        
+        criarParticulas();
+
+        // ================================
+        // OUTROS SCRIPTS
+        // ================================
+        
+        // Fade In on Scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
